@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tabata">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>Tabata Workout Timer</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      
+      --work-color: #22c55e;
+      --work-bg: rgba(34, 197, 94, 0.15);
+      --rest-color: #f59e0b;
+      --rest-bg: rgba(245, 158, 11, 0.15);
+      --block-rest-color: #38bdf8;
+      --block-rest-bg: rgba(56, 189, 248, 0.15);
+      --prep-color: #a855f7;
+      --prep-bg: rgba(168, 85, 247, 0.15);
+      
+      --accent-theme: var(--work-color);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      transition: background-color 0.4s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    header {
+      text-align: center;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 0.5rem;
+    }
+
+    .title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .volume-control-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 0.3rem 0.6rem;
+    }
+
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 90px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .volume-slider:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      background: var(--accent-theme, #22c55e);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .volume-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      background: var(--accent-theme, #22c55e);
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+    }
+
+    .volume-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .icon-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Routine Selector */
+    .routine-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .routine-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 14px;
+      padding: 0.75rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      transition: all 0.2s ease;
+    }
+
+    .routine-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .routine-btn.active {
+      border-color: var(--accent-theme);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      box-shadow: 0 0 0 1px var(--accent-theme);
+    }
+
+    .routine-btn-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .routine-btn-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Heart Rate BLE Card */
+    .hr-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 0.9rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .hr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .hr-bpm-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .hr-stats {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .hr-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hr-btn-connect {
+      font-weight: 700;
+      padding: 0.55rem 0.9rem;
+    }
+
+    .hr-btn-connect.is-connected {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .hr-btn-export {
+      padding: 0.55rem 0.85rem;
+    }
+
+    .hr-btn-export:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .hr-status {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .hr-status.is-connected {
+      color: #22c55e;
+    }
+
+    .hr-status.is-connecting {
+      color: #f59e0b;
+    }
+
+    .hr-status.is-error {
+      color: #ef4444;
+    }
+
+    .hr-file-info {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Timer Display Card */
+    .timer-card {
+      background: var(--card-bg);
+      border: 2px solid var(--accent-theme);
+      border-radius: 24px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.3s ease;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      padding: 0.4rem 1.2rem;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-theme);
+      background: rgba(255, 255, 255, 0.06);
+      margin-bottom: 0.75rem;
+      transition: all 0.3s ease;
+    }
+
+    .round-info {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .time-display {
+      font-size: clamp(4.5rem, 18vw, 7.5rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      margin: 0.5rem 0 1rem;
+      letter-spacing: -0.04em;
+      color: var(--text-main);
+      text-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Next Up Info */
+    .next-info {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      padding: 0.4rem 0.8rem;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .next-info span {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* Progress Bars */
+    .progress-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .bar-container {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      height: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent-theme);
+      width: 0%;
+      transition: width 0.2s linear, background 0.3s ease;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Controls */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 1rem;
+      border-radius: 14px;
+      border: none;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-primary {
+      background: var(--accent-theme);
+      color: #0b0f19;
+      font-size: 1.25rem;
+      padding: 1.15rem;
+      box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    /* Schedule Breakdown */
+    .schedule-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1rem 1.25rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .schedule-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid transparent;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .timeline-item.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      font-weight: 700;
+      border-left-color: var(--accent-theme);
+    }
+
+    .timeline-item.completed {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    /* Keyboard shortcuts helper */
+    .shortcuts-hint {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    kbd {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      padding: 0.15rem 0.35rem;
+      font-family: monospace;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="title" id="headerTitle">Workout Timer &bull; 30 Min</div>
+      <div class="header-actions">
+        <div class="volume-control-box" title="Regola volume acustico (Usa ↑/↓ per regolare)">
+          <button id="btnSound" class="icon-btn" style="padding: 0.25rem 0.4rem; border: none; background: transparent; font-size: 1.05rem;" title="Muto / Attiva Audio (Tasto M)">🔊</button>
+          <input type="range" id="volumeSlider" min="0" max="100" value="80" step="5" class="volume-slider" title="Trascina per regolare il volume">
+          <span id="volumeValue" class="volume-label">80%</span>
+        </div>
+        <button id="btnFullscreen" class="icon-btn" title="Schermo Intero (Tasto F)">⛶ Fullscreen</button>
+      </div>
+    </header>
+
+    <!-- Routine Selector -->
+    <nav class="routine-selector" id="routineSelector" aria-label="Seleziona routine di allenamento"></nav>
+
+    <!-- Main Active Timer Card -->
+    <main class="timer-card" id="timerCard">
+      <div class="phase-badge" id="phaseBadge">PRONTO?</div>
+      <div class="round-info" id="roundInfo">Blocco 1 &bull; Round 1 / 10</div>
+      
+      <div id="halfwayAlertBanner" style="display: none; background: linear-gradient(135deg, #f59e0b, #eab308); color: #0b1120; font-weight: 900; font-size: 1.15rem; padding: 0.5rem 1.25rem; border-radius: 12px; margin: 0.5rem auto 0.6rem auto; text-align: center; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.45); max-width: 480px; letter-spacing: 0.04em;">
+        🔄 CAMBIA LATO! 🔄
+      </div>
+
+      <div class="exercise-box" id="exerciseBox" style="display: none; margin: 0.4rem auto 0.6rem auto; max-width: 540px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 0.65rem 1rem;">
+        <div class="exercise-title" id="exerciseTitle" style="font-size: 1.25rem; font-weight: 700; color: #f8fafc; line-height: 1.3;"></div>
+        <div class="exercise-focus-text" id="exerciseFocusText" style="font-size: 0.88rem; color: #38bdf8; margin-top: 0.35rem; line-height: 1.35;"></div>
+      </div>
+
+      <div class="time-display" id="timeDisplay">00:45</div>
+      
+      <button type="button" id="btnSetDone" class="btn-set-done" style="display: none;" title="Smarca questa serie ed entra subito nel recupero di 90s">
+        ✅ Serie Fatta! (<span id="setDoneRepsText">4 rip</span>) &bull; Avvia Recupero (90s)
+      </button>
+
+      <div class="next-info" id="nextInfo">
+        Prossimo: <span id="nextPhaseText">Rest (15s)</span>
+      </div>
+    </main>
+
+    <!-- Heart Rate BLE Card -->
+    <section class="hr-card" id="hrCard">
+      <div class="hr-top">
+        <div>
+          <div class="hr-bpm-value" id="hrBpmValue">❤️ -- BPM</div>
+          <div class="hr-stats" id="hrStats">Media: -- &bull; Max: --</div>
+        </div>
+        <div class="hr-actions">
+          <button type="button" class="icon-btn hr-btn-connect" id="btnHrConnect">❤️ Connetti BPM</button>
+          <button type="button" class="icon-btn hr-btn-export" id="btnExportCsv" disabled title="Scarica file CSV della sessione">💾 Scarica CSV</button>
+        </div>
+      </div>
+      <div class="hr-status" id="hrStatus">⚪ Sensore BPM non connesso</div>
+      <div class="hr-file-info" id="hrFileInfo">I BPM della sessione vengono registrati all'avvio del timer</div>
+    </section>
+
+    <!-- Progress Bars -->
+    <div class="progress-section">
+      <div class="progress-labels">
+        <span id="intervalProgressLabel">Intervallo: 0%</span>
+        <span id="totalTimeLabel">Totale: 00:00 / 30:00</span>
+      </div>
+      <div class="bar-container" title="Progresso Intervallo">
+        <div class="bar-fill" id="intervalBar"></div>
+      </div>
+      <div class="bar-container" style="height: 4px; margin-top: -2px;" title="Progresso Totale Allenamento">
+        <div class="bar-fill" id="totalBar" style="background: rgba(255,255,255,0.4);"></div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn btn-secondary" id="btnPrev" title="Intervallo Precedente">⏮ Indietro</button>
+      <button class="btn btn-primary" id="btnPlayPause">▶ AVVIA</button>
+      <button class="btn btn-secondary" id="btnNext" title="Intervallo Successivo">Avanti ⏭</button>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 1rem;">
+      <button class="icon-btn" id="btnReset" style="padding: 0.4rem 1rem;">🔄 Ricomincia da capo</button>
+    </div>
+
+    <!-- Schedule List -->
+    <section class="schedule-card">
+      <div class="schedule-title">
+        <span>Scaletta Workout</span>
+        <span id="scheduleSummary" style="font-size: 0.75rem;">3 Blocchi &bull; 30 min</span>
+      </div>
+      <div class="timeline" id="timelineList"></div>
+    </section>
+
+    <div class="shortcuts-hint">
+      Scorciatoie: <kbd>Spazio</kbd> Play/Pausa &bull; <kbd>→</kbd> Avanti &bull; <kbd>←</kbd> Indietro &bull; <kbd>↑</kbd>/<kbd>↓</kbd> Volume &bull; <kbd>R</kbd> Reset &bull; <kbd>M</kbd> Muto &bull; <kbd>F</kbd> Schermo Intero
+    </div>
+  </div>
+
+  <script>
+    // --- WORKOUT ROUTINES & SCHEDULE BUILDER ---
+    const STORAGE_KEY = 'tabata_selected_routine';
+
+    const CIRCUIT_EXERCISES = [
+      {
+        name: 'Affondi indietro alternati (Reverse Lunges)',
+        focus: 'Lavoro su quadricipiti e glutei senza impatto sulle caviglie; preserva il ginocchio rispetto agli affondi in avanti.',
+        work: 45,
+        rest: 15
+      },
+      {
+        name: 'Plank classico o Hollow Body Hold',
+        focus: 'Core anteriore e stabilità lombo-pelvica (fondamentale per le trazioni).',
+        work: 45,
+        rest: 15
+      },
+      {
+        name: 'Ponte per i glutei a terra (Glute Bridges)',
+        focus: 'Attiva glutei e femorali, decontrarre i flessori dell\'anca dopo 3.000 salti.',
+        work: 45,
+        rest: 15
+      },
+      {
+        name: 'Side Plank (20s lato sinistro / 20s lato destro)',
+        focus: 'Obliqui e stabilizzazione laterale. Cambio lato al segnale acustico a metà tempo.',
+        work: 45,
+        rest: 15,
+        hasHalfwayAlert: true,
+        halfwayTime: 22,
+        firstHalfLabel: '👈 LATO 1: Sinistro (22s)',
+        secondHalfLabel: '👉 LATO 2: Destro (23s)',
+        halfwayPrompt: '🔄 CAMBIA LATO! 🔄'
+      },
+      {
+        name: 'Air Squat con discesa lenta (3 secondi di discesa)',
+        focus: 'Tensione muscolare continua a battiti controllati. 3 secondi di discesa controllata.',
+        work: 45,
+        rest: 15
+      }
+    ];
+
+    const COOLDOWN_EXERCISES = [
+      {
+        name: 'Allungamento Polpacci e Tendine d\'Achille',
+        focus: 'Spingi il tallone a terra contro un muro o gradino; scarica i polpacci dopo la corda.',
+        work: 120,
+        rest: 0
+      },
+      {
+        name: 'Allungamento Flessori dell\'Anca (Psoas)',
+        focus: 'Posizione a terra del cavaliere avanzando col bacino, busto eretto (30s per lato).',
+        work: 60,
+        rest: 0,
+        hasHalfwayAlert: true,
+        halfwayTime: 30,
+        firstHalfLabel: '👈 Gamba Sinistra (30s)',
+        secondHalfLabel: '👉 Gamba Destra (30s)',
+        halfwayPrompt: '🔄 CAMBIA GAMBA! 🔄'
+      },
+      {
+        name: 'Decompressione Colonna (Child\'s Pose)',
+        focus: 'Seduto sui talloni, braccia distese avanti e respiri diaframmatici profondi (FC < 100).',
+        work: 120,
+        rest: 0
+      }
+    ];
+
+    const HYBRID_BLOCK_A_EXERCISES = [
+      {
+        name: 'Salto della corda (ritmo costante)',
+        focus: 'Mantieni un ritmo fluido e sostenibile senza sprint massimale.',
+        work: 120,
+        rest: 15
+      },
+      {
+        name: 'Trazioni presa prona (Pull-up)',
+        focus: 'Target: 2-3 rip libere pulite (o 4-5 con banda verde). Riposa nel tempo restante.',
+        work: 45,
+        rest: 15
+      },
+      {
+        name: 'Salto della corda (ritmo costante)',
+        focus: 'Mantieni respirazione regolare e spalle rilassate.',
+        work: 120,
+        rest: 15
+      },
+      {
+        name: 'Piegamenti sulle braccia (Push-up)',
+        focus: 'Target: 8-12 rip controllate in plank attivo. Riposa nel tempo restante.',
+        work: 45,
+        rest: 15
+      },
+      {
+        name: 'Salto della corda (ritmo costante)',
+        focus: 'Lavoro aerobico costante; prepara il passo per gli affondi.',
+        work: 120,
+        rest: 15
+      },
+      {
+        name: 'Affondi indietro alternati (Reverse Lunges)',
+        focus: 'Lavoro controllato su quadricipiti e glutei senza impatto sulle caviglie.',
+        work: 45,
+        rest: 0
+      }
+    ];
+
+    const HYBRID_BLOCK_B_EXERCISES = [
+      {
+        name: 'Salto della corda (ritmo costante)',
+        focus: 'Mantieni un ritmo fluido e sostenibile senza sprint massimale.',
+        work: 120,
+        rest: 15
+      },
+      {
+        name: 'Trazioni presa supina (Chin-up)',
+        focus: 'Target: 2-3 rip libere pulite (o 4-5 con banda verde). Riposa nel tempo restante.',
+        work: 45,
+        rest: 15
+      },
+      {
+        name: 'Salto della corda (ritmo costante)',
+        focus: 'Mantieni respirazione regolare e spalle rilassate.',
+        work: 120,
+        rest: 15
+      },
+      {
+        name: 'Dip alle parallele (Bar Dips)',
+        focus: 'Target: 5-8 rip pulite e controllate. Riposa nel tempo restante.',
+        work: 45,
+        rest: 15
+      },
+      {
+        name: 'Salto della corda (ritmo costante)',
+        focus: 'Lavoro aerobico costante; prepara il passo per gli squat.',
+        work: 120,
+        rest: 15
+      },
+      {
+        name: 'Air Squat con discesa lenta (3s)',
+        focus: 'Tensione continua a battiti controllati, 3 secondi in discesa.',
+        work: 45,
+        rest: 0
+      }
+    ];
+
+    const HYBRID_CORE_EXERCISES = [
+      {
+        name: 'Plank classico o Hollow Body Hold',
+        focus: 'Core anteriore e stabilità lombo-pelvica.',
+        work: 45,
+        rest: 15
+      },
+      {
+        name: 'Ponte per i glutei a terra (Glute Bridges)',
+        focus: 'Attiva glutei e femorali, decontrae i flessori dell\'anca.',
+        work: 45,
+        rest: 15
+      },
+      {
+        name: 'Side Plank (22s lato sx / 23s lato dx)',
+        focus: 'Obliqui e stabilizzazione laterale. Cambio lato al segnale.',
+        work: 45,
+        rest: 0,
+        hasHalfwayAlert: true,
+        halfwayTime: 22,
+        firstHalfLabel: '👈 LATO 1: Sinistro (22s)',
+        secondHalfLabel: '👉 LATO 2: Destro (23s)',
+        halfwayPrompt: '🔄 CAMBIA LATO! 🔄'
+      }
+    ];
+
+    const TREADMILL_COOLDOWN_EXERCISES = [
+      {
+        name: 'Camminata Tapis Roulant (3 mph / ~4,8 km/h)',
+        focus: 'Defaticamento attivo in Zona 1/2 a zero impatto. Pendenza leggera opzionale (3-5%).',
+        work: 600,
+        rest: 0
+      }
+    ];
+
+    const ROUTINES = [
+      {
+        id: 'riscaldamento',
+        name: '🔥 Riscaldamento',
+        shortName: 'Riscaldamento',
+        meta: '10× (30s ON / 20s OFF) • 8 min',
+        summary: '10 Round • 08:00',
+        prepSeconds: 5,
+        blocks: [
+          {
+            rounds: 10,
+            work: 30,
+            rest: 20,
+            skipLastRest: true,
+            workSublabel: 'Riscaldamento (30s)',
+            restSublabel: 'Recupero (20s)'
+          }
+        ]
+      },
+      {
+        id: 'tabata-30',
+        name: '⚡ Tabata Completo',
+        shortName: 'Tabata Completo',
+        meta: '3 Blocchi (45/15, 2m/30s, 3m/1m) • 30 min',
+        summary: '3 Blocchi • 30:00',
+        prepSeconds: 5,
+        blocks: [
+          {
+            rounds: 10,
+            work: 45,
+            rest: 15,
+            skipLastRest: false,
+            workSublabel: 'Lavoro intenso (45s)',
+            restSublabel: 'Recupero (15s)',
+            restAfterBlock: {
+              duration: 60,
+              sublabel: 'Bevi acqua e respira'
+            }
+          },
+          {
+            rounds: 4,
+            work: 120,
+            rest: 30,
+            skipLastRest: false,
+            workSublabel: 'Lavoro (2 min)',
+            restSublabel: 'Recupero (30s)',
+            restAfterBlock: {
+              duration: 60,
+              sublabel: 'Preparati per il Blocco Finale'
+            }
+          },
+          {
+            rounds: 2,
+            work: 180,
+            rest: 60,
+            skipLastRest: false,
+            workSublabel: 'Lavoro Finale (3 min)',
+            restSublabel: 'Recupero (1 min)'
+          }
+        ]
+      },
+      {
+        id: 'gambe-core-20',
+        name: '🦵 Gambe & Core + Mobilità',
+        shortName: 'Gambe & Core',
+        meta: '3 Giri (5 es. 45/15) + 5m Mobilità • 20 min',
+        summary: '3 Giri + Mobilità • 20:00',
+        prepSeconds: 5,
+        blocks: [
+          {
+            name: 'Giro 1',
+            exercises: CIRCUIT_EXERCISES
+          },
+          {
+            name: 'Giro 2',
+            exercises: CIRCUIT_EXERCISES
+          },
+          {
+            name: 'Giro 3',
+            exercises: CIRCUIT_EXERCISES
+          },
+          {
+            name: 'Defaticamento & Mobilità',
+            isCooldown: true,
+            exercises: COOLDOWN_EXERCISES
+          }
+        ]
+      },
+      {
+        id: 'hybrid-fullbody-70',
+        name: '🔥 Hybrid Full-Body',
+        shortName: 'Hybrid Full-Body',
+        meta: 'Corda + Cali + Tapis • ~70 min',
+        summary: 'Warmup + 4 Giri + Core + Tapis + Mobilità • 69:45',
+        prepSeconds: 5,
+        blocks: [
+          {
+            name: 'Riscaldamento',
+            rounds: 10,
+            work: 30,
+            rest: 20,
+            skipLastRest: true,
+            workSublabel: 'Riscaldamento (30s)',
+            restSublabel: 'Recupero (20s)'
+          },
+          {
+            name: 'Blocco A • Giro 1/2',
+            exercises: HYBRID_BLOCK_A_EXERCISES,
+            restAfterBlock: {
+              duration: 90,
+              sublabel: 'Bevi acqua e recupera per il Giro 2'
+            }
+          },
+          {
+            name: 'Blocco A • Giro 2/2',
+            exercises: HYBRID_BLOCK_A_EXERCISES,
+            restAfterBlock: {
+              duration: 90,
+              sublabel: 'Bevi acqua e preparati al Blocco B (Supine + Dip)'
+            }
+          },
+          {
+            name: 'Blocco B • Giro 1/2',
+            exercises: HYBRID_BLOCK_B_EXERCISES,
+            restAfterBlock: {
+              duration: 90,
+              sublabel: 'Bevi acqua e recupera per il Giro 2'
+            }
+          },
+          {
+            name: 'Blocco B • Giro 2/2',
+            exercises: HYBRID_BLOCK_B_EXERCISES,
+            restAfterBlock: {
+              duration: 90,
+              sublabel: 'Bevi acqua e preparati al Core finale'
+            }
+          },
+          {
+            name: 'Core Rapido',
+            exercises: HYBRID_CORE_EXERCISES
+          },
+          {
+            name: 'Tapis Roulant',
+            isCooldown: true,
+            exercises: TREADMILL_COOLDOWN_EXERCISES
+          },
+          {
+            name: 'Defaticamento & Mobilità',
+            isCooldown: true,
+            exercises: COOLDOWN_EXERCISES
+          }
+        ]
+      }
+    ];
+
+    function buildSchedule(routine) {
+      const items = [];
+      const multiBlock = routine.blocks.length > 1;
+
+      if (routine.prepSeconds > 0) {
+        items.push({
+          block: 0,
+          round: 0,
+          totalRounds: 0,
+          phase: 'PREPARE',
+          label: 'Preparati!',
+          exerciseName: 'Preparati all\'allenamento',
+          exerciseFocus: '',
+          duration: routine.prepSeconds,
+          type: 'prep'
+        });
+      }
+
+      routine.blocks.forEach((block, idx) => {
+        const blockNum = idx + 1;
+
+        if (block.exercises && block.exercises.length > 0) {
+          const totalEx = block.exercises.length;
+          const blockName = block.name || `Blocco ${blockNum}`;
+          const isCooldown = !!block.isCooldown;
+
+          block.exercises.forEach((ex, eIdx) => {
+            const isLastEx = eIdx === totalEx - 1;
+            const isLastBlock = idx === routine.blocks.length - 1;
+
+            items.push({
+              block: blockNum,
+              round: eIdx + 1,
+              totalRounds: totalEx,
+              phase: isCooldown ? 'DEFATICAMENTO' : 'WORK',
+              label: `${blockName} • Es. ${eIdx + 1}/${totalEx}`,
+              sublabel: ex.focus || ex.name,
+              exerciseName: ex.name,
+              exerciseFocus: ex.focus || '',
+              duration: ex.work,
+              type: isCooldown ? 'cooldown' : 'work',
+              hasHalfwayAlert: !!ex.hasHalfwayAlert,
+              halfwayTime: ex.halfwayTime || Math.floor(ex.work / 2),
+              firstHalfLabel: ex.firstHalfLabel || '',
+              secondHalfLabel: ex.secondHalfLabel || '',
+              halfwayPrompt: ex.halfwayPrompt || '🔄 CAMBIA LATO! 🔄'
+            });
+
+            const restDuration = ex.rest || 0;
+            if (restDuration > 0 && !(block.skipLastRest && isLastEx && isLastBlock)) {
+              const nextEx = !isLastEx
+                ? block.exercises[eIdx + 1]
+                : (idx + 1 < routine.blocks.length && routine.blocks[idx + 1].exercises ? routine.blocks[idx + 1].exercises[0] : null);
+
+              items.push({
+                block: blockNum,
+                round: eIdx + 1,
+                totalRounds: totalEx,
+                phase: 'CAMBIO ESERCIZIO',
+                label: `${blockName} • Cambio (15s)`,
+                sublabel: nextEx ? `Prossimo: ${nextEx.name}` : 'Recupero',
+                exerciseName: nextEx ? `Preparati: ${nextEx.name}` : 'Recupero',
+                exerciseFocus: nextEx ? nextEx.focus : '',
+                duration: restDuration,
+                type: 'rest'
+              });
+            }
+          });
+        } else {
+          for (let r = 1; r <= block.rounds; r++) {
+            const roundLabel = multiBlock
+              ? `Blocco ${blockNum} • Round ${r}/${block.rounds}`
+              : `Round ${r}/${block.rounds}`;
+
+            items.push({
+              block: blockNum,
+              round: r,
+              totalRounds: block.rounds,
+              phase: 'WORK',
+              label: roundLabel,
+              sublabel: block.workSublabel,
+              duration: block.work,
+              type: 'work'
+            });
+
+            const isLastRound = r === block.rounds;
+            if (block.rest > 0 && !(block.skipLastRest && isLastRound)) {
+              items.push({
+                block: blockNum,
+                round: r,
+                totalRounds: block.rounds,
+                phase: 'REST',
+                label: roundLabel,
+                sublabel: block.restSublabel,
+                duration: block.rest,
+                type: 'rest'
+              });
+            }
+          }
+        }
+
+        if (block.restAfterBlock) {
+          const rDur = block.restAfterBlock.duration;
+          const rMins = Math.floor(rDur / 60);
+          const rSecs = rDur % 60;
+          const rLabel = rSecs === 0 ? `${rMins} min` : `${rMins}m ${rSecs}s`;
+          items.push({
+            block: blockNum + 0.5,
+            round: 0,
+            totalRounds: 0,
+            phase: 'REST TRA BLOCCHI',
+            label: `Recupero Lungo (${rLabel})`,
+            sublabel: block.restAfterBlock.sublabel,
+            duration: rDur,
+            type: 'block-rest'
+          });
+        }
+      });
+
+      return items;
+    }
+
+    function getSavedRoutineId() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved && ROUTINES.some((r) => r.id === saved)) {
+          return saved;
+        }
+      } catch (e) {
+        // Ignore storage errors (e.g. private browsing / restricted file:// context)
+      }
+      return 'tabata-30';
+    }
+
+    function saveRoutineId(routineId) {
+      try {
+        localStorage.setItem(STORAGE_KEY, routineId);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function parseHeartRateValue(dataView) {
+      if (!dataView || dataView.byteLength < 2) {
+        throw new Error('Payload Heart Rate non valido');
+      }
+      const flags = dataView.getUint8(0);
+      if (flags & 0x01) {
+        if (dataView.byteLength < 3) {
+          throw new Error('Payload Heart Rate 16-bit non valido');
+        }
+        return dataView.getUint16(1, true);
+      }
+      return dataView.getUint8(1);
+    }
+
+    function csvCell(value) {
+      const str = String(value ?? '');
+      return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    }
+
+    function buildSessionCsv(samples) {
+      const lines = ['timestamp_iso,elapsed_sec,routine,phase,round_info,bpm'];
+      samples.forEach((sample) => {
+        lines.push([
+          csvCell(sample.timestampIso),
+          csvCell(sample.elapsedSec),
+          csvCell(sample.routine),
+          csvCell(sample.phase),
+          csvCell(sample.roundInfo),
+          csvCell(sample.bpm)
+        ].join(','));
+      });
+      return lines.join('\n') + '\n';
+    }
+
+    // --- AUDIO SYNTHESIS & VOLUME CONTROL ---
+    let audioCtx = null;
+    let currentVolumePct = getSavedVolumePct(); // 0 to 100
+    let previousVolumePct = currentVolumePct > 0 ? currentVolumePct : 80;
+    let soundEnabled = currentVolumePct > 0;
+
+    function getSavedVolumePct() {
+      try {
+        const saved = localStorage.getItem('tabata_volume');
+        if (saved !== null) {
+          const val = parseInt(saved, 10);
+          if (!isNaN(val) && val >= 0 && val <= 100) {
+            return val;
+          }
+        }
+      } catch (e) {}
+      return 80;
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playBeep(frequency = 600, duration = 0.15, type = 'sine', baseGain = 0.75) {
+      if (!soundEnabled || currentVolumePct <= 0) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+
+        // Effective gain dynamically adjusted from volume percentage (loud and crisp up to 1.0)
+        const volRatio = currentVolumePct / 100;
+        const gainVal = Math.min(1.0, Math.max(0.001, baseGain * volRatio * 1.25));
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        console.warn('Audio error:', e);
+      }
+    }
+
+    function playCountdownBeep(high = false) {
+      if (!soundEnabled || currentVolumePct <= 0) return;
+      if (high) {
+        // High pitch start chime - louder dual harmonic that cuts through jump rope whip noise
+        playBeep(880, 0.35, 'triangle', 0.95);
+        setTimeout(() => playBeep(1175, 0.3, 'triangle', 0.8), 45);
+      } else {
+        // Low pitch countdown (3, 2, 1)
+        playBeep(440, 0.18, 'triangle', 0.8);
+      }
+    }
+
+    function playHalfwayBeep() {
+      if (!soundEnabled || currentVolumePct <= 0) return;
+      // 3 toni ascendenti distintivi: Sol5 (784Hz), Do6 (1046Hz), Mi6 (1318Hz)
+      playBeep(784, 0.12, 'triangle', 0.95);
+      setTimeout(() => playBeep(1046, 0.12, 'triangle', 0.95), 110);
+      setTimeout(() => playBeep(1318, 0.22, 'triangle', 1.0), 220);
+
+      // Sintesi vocale italiana se disponibile nel browser
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance('Cambia lato');
+          utter.lang = 'it-IT';
+          utter.rate = 1.15;
+          utter.volume = Math.min(1.0, currentVolumePct / 100);
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+    }
+
+    function showHalfwayBanner(msg) {
+      const banner = document.getElementById('halfwayAlertBanner');
+      if (!banner) return;
+      banner.textContent = msg;
+      banner.style.display = 'block';
+      setTimeout(() => {
+        if (banner) banner.style.display = 'none';
+      }, 4000);
+    }
+
+    function playFinishCheer() {
+      if (!soundEnabled || currentVolumePct <= 0) return;
+      [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+        setTimeout(() => playBeep(freq, 0.35, 'triangle', 0.9), i * 150);
+      });
+    }
+
+    function setVolume(pct, playPreview = false) {
+      pct = Math.max(0, Math.min(100, Math.round(pct)));
+      currentVolumePct = pct;
+
+      if (pct > 0) {
+        previousVolumePct = pct;
+        soundEnabled = true;
+      } else {
+        soundEnabled = false;
+      }
+
+      if (volumeSlider) volumeSlider.value = pct;
+      if (volumeValue) volumeValue.textContent = `${pct}%`;
+      if (btnSound) {
+        btnSound.textContent = pct === 0 ? '🔇' : (pct < 50 ? '🔉' : '🔊');
+      }
+
+      try {
+        localStorage.setItem('tabata_volume', pct);
+      } catch (e) {}
+
+      if (playPreview && soundEnabled) {
+        playBeep(880, 0.12, 'triangle', 0.85);
+      }
+    }
+
+    // --- SCREEN WAKE LOCK ---
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (err) {
+        console.log('Wake Lock not supported or rejected:', err);
+      }
+    }
+    function releaseWakeLock() {
+      if (wakeLock !== null) {
+        wakeLock.release().then(() => { wakeLock = null; });
+      }
+    }
+
+    // --- STATE MANAGEMENT ---
+    let currentRoutine = null;
+    let schedule = [];
+    let totalWorkoutSeconds = 0;
+    let currentIndex = 0;
+    let timeRemaining = 0;
+    let isRunning = false;
+    let timerInterval = null;
+    let totalElapsedSeconds = 0;
+
+    // DOM Elements
+    const headerTitle = document.getElementById('headerTitle');
+    const routineSelector = document.getElementById('routineSelector');
+    const scheduleSummary = document.getElementById('scheduleSummary');
+    const timerCard = document.getElementById('timerCard');
+    const phaseBadge = document.getElementById('phaseBadge');
+    const roundInfo = document.getElementById('roundInfo');
+    const exerciseBox = document.getElementById('exerciseBox');
+    const exerciseTitle = document.getElementById('exerciseTitle');
+    const exerciseFocusText = document.getElementById('exerciseFocusText');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const nextPhaseText = document.getElementById('nextPhaseText');
+    const intervalBar = document.getElementById('intervalBar');
+    const totalBar = document.getElementById('totalBar');
+    const intervalProgressLabel = document.getElementById('intervalProgressLabel');
+    const totalTimeLabel = document.getElementById('totalTimeLabel');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnReset = document.getElementById('btnReset');
+    const btnSound = document.getElementById('btnSound');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volumeValue = document.getElementById('volumeValue');
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    const timelineList = document.getElementById('timelineList');
+    const hrBpmValue = document.getElementById('hrBpmValue');
+    const hrStats = document.getElementById('hrStats');
+    const btnHrConnect = document.getElementById('btnHrConnect');
+    const btnExportCsv = document.getElementById('btnExportCsv');
+    const hrStatus = document.getElementById('hrStatus');
+    const hrFileInfo = document.getElementById('hrFileInfo');
+
+
+    // --- WEB BLUETOOTH HEART RATE & SESSION LOGGING ---
+    let hrDevice = null;
+    let hrCharacteristic = null;
+    let hrState = 'idle'; // 'idle' | 'connecting' | 'connected'
+    let hrManualDisconnect = false;
+    let hrSessionSamples = [];
+    let hrSessionActive = false;
+    let hrBatteryLevel = null;
+
+    function setHrStatus(message, statusClass = '') {
+      hrStatus.textContent = message;
+      hrStatus.className = statusClass ? `hr-status ${statusClass}` : 'hr-status';
+    }
+
+    function updateHrStatsUI() {
+      if (hrSessionSamples.length === 0) {
+        hrStats.textContent = 'Media: -- • Max: --';
+        btnExportCsv.disabled = true;
+        return;
+      }
+      let sum = 0;
+      let max = 0;
+      hrSessionSamples.forEach((s) => {
+        sum += s.bpm;
+        if (s.bpm > max) max = s.bpm;
+      });
+      const avg = Math.round(sum / hrSessionSamples.length);
+      hrStats.textContent = `Media: ${avg} BPM • Max: ${max} BPM • Campioni: ${hrSessionSamples.length}`;
+      btnExportCsv.disabled = false;
+    }
+
+    function startHrSessionIfNeeded() {
+      if (!hrSessionActive) {
+        hrSessionSamples = [];
+        hrSessionActive = true;
+        updateHrStatsUI();
+        if (hrState === 'connected') {
+          hrFileInfo.textContent = 'Registrazione sessione in corso...';
+        }
+      }
+    }
+
+    function makeSessionFilename() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+      const slug = currentRoutine ? currentRoutine.id : 'session';
+      return `${stamp}_${slug}.csv`;
+    }
+
+    function downloadSessionCsv() {
+      if (hrSessionSamples.length === 0) return null;
+      const filename = makeSessionFilename();
+      const csvText = buildSessionCsv(hrSessionSamples);
+      const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      hrFileInfo.textContent = `✅ File scaricato: ${filename} (${hrSessionSamples.length} campioni)`;
+      return filename;
+    }
+
+    function finalizeHrSession(autoDownload = false) {
+      if (!hrSessionActive) return;
+      hrSessionActive = false;
+      if (hrSessionSamples.length > 0) {
+        if (autoDownload) {
+          downloadSessionCsv();
+        } else {
+          hrFileInfo.textContent = `Sessione registrata (${hrSessionSamples.length} campioni) — premi "Scarica CSV" per salvare`;
+        }
+      } else {
+        hrFileInfo.textContent = 'I BPM della sessione vengono registrati all\'avvio del timer';
+      }
+    }
+
+    function handleHrNotification(event) {
+      try {
+        const bpm = parseHeartRateValue(event.target.value);
+        hrBpmValue.textContent = `❤️ ${bpm} BPM`;
+        if (isRunning && hrSessionActive && currentIndex < schedule.length) {
+          const item = schedule[currentIndex];
+          hrSessionSamples.push({
+            timestampIso: new Date().toISOString(),
+            elapsedSec: totalElapsedSeconds,
+            routine: currentRoutine ? currentRoutine.shortName : '',
+            phase: item.phase,
+            roundInfo: item.label,
+            bpm
+          });
+          updateHrStatsUI();
+          hrFileInfo.textContent = `Registrazione attiva: ${hrSessionSamples.length} campioni raccolti`;
+        }
+      } catch (err) {
+        console.warn('Heart rate parse error:', err);
+      }
+    }
+
+    function handleHrDisconnected() {
+      const wasManual = hrManualDisconnect;
+      hrManualDisconnect = false;
+      hrState = 'idle';
+      hrCharacteristic = null;
+      hrBatteryLevel = null;
+      hrBpmValue.textContent = '❤️ -- BPM';
+      btnHrConnect.textContent = '❤️ Connetti BPM';
+      btnHrConnect.classList.remove('is-connected');
+      if (wasManual) {
+        setHrStatus('⚪ Sensore BPM non connesso');
+      } else {
+        setHrStatus('🔴 Disconnesso dal sensore BPM', 'is-error');
+      }
+    }
+
+    async function connectHeartRate() {
+      if (hrState === 'connected' || hrState === 'connecting') {
+        disconnectHeartRate();
+        return;
+      }
+
+      if (!navigator.bluetooth) {
+        setHrStatus(
+          '🔴 Errore: Web Bluetooth non supportato (usa Chrome/Edge su http://localhost o HTTPS, oppure avvia tabata_timer.py)',
+          'is-error'
+        );
+        return;
+      }
+
+      hrState = 'connecting';
+      hrManualDisconnect = false;
+      btnHrConnect.textContent = '⏳ Connessione...';
+      setHrStatus('🟡 Selezione e connessione al sensore BPM...', 'is-connecting');
+
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          filters: [{ services: ['heart_rate'] }],
+          optionalServices: ['battery_service']
+        });
+
+        if (hrManualDisconnect) return;
+        hrDevice = device;
+        device.removeEventListener('gattserverdisconnected', handleHrDisconnected);
+        device.addEventListener('gattserverdisconnected', handleHrDisconnected);
+
+        const server = await device.gatt.connect();
+        const hrService = await server.getPrimaryService('heart_rate');
+        const characteristic = await hrService.getCharacteristic('heart_rate_measurement');
+
+        hrBatteryLevel = null;
+        try {
+          const battService = await server.getPrimaryService('battery_service');
+          const battChar = await battService.getCharacteristic('battery_level');
+          const battVal = await battChar.readValue();
+          hrBatteryLevel = battVal.getUint8(0);
+        } catch (_e) {
+          // Battery service is optional
+        }
+
+        characteristic.removeEventListener('characteristicvaluechanged', handleHrNotification);
+        characteristic.addEventListener('characteristicvaluechanged', handleHrNotification);
+        await characteristic.startNotifications();
+
+        hrCharacteristic = characteristic;
+        hrState = 'connected';
+        const devName = device.name || 'Sensore BPM';
+        const battText = hrBatteryLevel !== null ? ` (🔋 ${hrBatteryLevel}%)` : '';
+        btnHrConnect.textContent = '🔌 Disconnetti';
+        btnHrConnect.classList.add('is-connected');
+        setHrStatus(`🟢 Connesso: ${devName}${battText}`, 'is-connected');
+        if (!hrSessionActive) {
+          hrFileInfo.textContent = 'I BPM verranno registrati all\'avvio del timer';
+        }
+      } catch (err) {
+        hrState = 'idle';
+        btnHrConnect.textContent = '❤️ Connetti BPM';
+        btnHrConnect.classList.remove('is-connected');
+        const msg = err && err.message ? err.message : String(err);
+        if (err && err.name === 'NotFoundError' && /cancel/i.test(msg)) {
+          setHrStatus('⚪ Selezione dispositivo annullata');
+        } else if (/globally disabled/i.test(msg)) {
+          setHrStatus(
+            '🔴 Errore: Web Bluetooth è disabilitato su Chrome Linux. Apri chrome://flags/#enable-experimental-web-platform-features → Enabled → Relaunch (oppure usa python3 tabata_timer.py).',
+            'is-error'
+          );
+        } else {
+          setHrStatus(`🔴 Errore: ${msg}`, 'is-error');
+        }
+      }
+    }
+
+    function disconnectHeartRate() {
+      hrManualDisconnect = true;
+      if (hrCharacteristic) {
+        try {
+          hrCharacteristic.removeEventListener('characteristicvaluechanged', handleHrNotification);
+          hrCharacteristic.stopNotifications().catch(() => {});
+        } catch (_e) {}
+      }
+      if (hrDevice && hrDevice.gatt && hrDevice.gatt.connected) {
+        hrDevice.gatt.disconnect();
+      } else {
+        handleHrDisconnected();
+      }
+    }
+
+    btnHrConnect.onclick = () => {
+      btnHrConnect.blur();
+      connectHeartRate();
+    };
+
+    btnExportCsv.onclick = () => {
+      btnExportCsv.blur();
+      downloadSessionCsv();
+    };
+
+    function renderRoutineSelector() {
+      routineSelector.innerHTML = '';
+      ROUTINES.forEach((routine) => {
+        const isActive = currentRoutine && currentRoutine.id === routine.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `routine-btn ${isActive ? 'active' : ''}`;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        btn.innerHTML = `
+          <span class="routine-btn-name">${routine.name}</span>
+          <span class="routine-btn-meta">${routine.meta}</span>
+        `;
+        btn.onclick = () => {
+          btn.blur();
+          selectRoutine(routine.id);
+        };
+        routineSelector.appendChild(btn);
+      });
+    }
+
+    function loadRoutine(routineId) {
+      const routine = ROUTINES.find((r) => r.id === routineId) || ROUTINES.find((r) => r.id === 'tabata-30') || ROUTINES[0];
+      currentRoutine = routine;
+      schedule = buildSchedule(routine);
+      totalWorkoutSeconds = schedule.reduce(
+        (sum, item) => (item.type !== 'prep' ? sum + item.duration : sum),
+        0
+      );
+
+      headerTitle.textContent = `Workout Timer • ${routine.shortName}`;
+      scheduleSummary.textContent = routine.summary;
+      document.title = `Tabata Timer • ${routine.shortName}`;
+
+      renderRoutineSelector();
+      renderTimeline();
+      resetTimer();
+    }
+
+    function selectRoutine(routineId) {
+      if (currentRoutine && currentRoutine.id === routineId) return;
+
+      if (isRunning) {
+        const confirmed = window.confirm(
+          'Il timer è in esecuzione. Vuoi cambiare routine e ricominciare da capo?'
+        );
+        if (!confirmed) return;
+      }
+
+      saveRoutineId(routineId);
+      loadRoutine(routineId);
+    }
+
+    // Build timeline UI
+    function renderTimeline() {
+      timelineList.innerHTML = '';
+      schedule.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = `timeline-item ${idx === currentIndex ? 'active' : ''} ${idx < currentIndex ? 'completed' : ''}`;
+        div.id = `timeline-item-${idx}`;
+        div.onclick = () => {
+          if (!isRunning) {
+            jumpToIndex(idx);
+          }
+        };
+
+        const typeBadge = item.type === 'work' ? '🔥 ON' : item.type === 'rest' ? '☕ CAMBIO' : item.type === 'block-rest' ? '💧 RECUPERO' : item.type === 'cooldown' ? '🧘 STRETCH' : '⏱️ PREP';
+        const displayTitle = item.exerciseName || item.label;
+        div.innerHTML = `
+          <span>${item.label} &bull; ${displayTitle} (${typeBadge})</span>
+          <span>${formatSeconds(item.duration)}</span>
+        `;
+        timelineList.appendChild(div);
+      });
+    }
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateColors(type) {
+      const root = document.documentElement;
+      let color = 'var(--work-color)';
+      let label = 'WORK';
+
+      if (type === 'work') {
+        color = 'var(--work-color)';
+        label = '🔥 LAVORO (ON)';
+      } else if (type === 'rest') {
+        color = 'var(--rest-color)';
+        label = '☕ RIPOSO / CAMBIO';
+      } else if (type === 'block-rest') {
+        color = 'var(--block-rest-color)';
+        label = '💧 RIPOSO BLOCCO';
+      } else if (type === 'prep') {
+        color = 'var(--prep-color)';
+        label = '⏱️ PREPARATI';
+      } else if (type === 'cooldown') {
+        color = '#06b6d4';
+        label = '🧘 MOBILITÀ & DEFATICAMENTO';
+      }
+
+      root.style.setProperty('--accent-theme', color);
+      phaseBadge.textContent = label;
+      phaseBadge.style.color = color;
+      timerCard.style.borderColor = color;
+      intervalBar.style.backgroundColor = color;
+      btnPlayPause.style.backgroundColor = color;
+    }
+
+    function updateUI() {
+      if (currentIndex >= schedule.length) {
+        // Workout Finished
+        phaseBadge.textContent = '🏆 COMPLETATO!';
+        phaseBadge.style.color = '#fbbf24';
+        timerCard.style.borderColor = '#fbbf24';
+        roundInfo.textContent = `Ottimo lavoro! ${currentRoutine.shortName} (${formatSeconds(totalWorkoutSeconds)}) completato`;
+        if (exerciseBox) exerciseBox.style.display = 'none';
+        timeDisplay.textContent = '00:00';
+        nextPhaseText.textContent = 'Allenamento Finito!';
+        intervalBar.style.width = '100%';
+        totalBar.style.width = '100%';
+        intervalProgressLabel.textContent = 'Finito!';
+        totalTimeLabel.textContent = `Totale: ${formatSeconds(totalWorkoutSeconds)} / ${formatSeconds(totalWorkoutSeconds)}`;
+        btnPlayPause.textContent = '▶ RIPETI';
+        btnPlayPause.style.backgroundColor = '#fbbf24';
+        return;
+      }
+
+      const item = schedule[currentIndex];
+      updateColors(item.type);
+
+      roundInfo.textContent = item.label;
+
+      if (exerciseBox) {
+        if (item.exerciseName) {
+          exerciseBox.style.display = 'block';
+          exerciseTitle.textContent = item.exerciseName;
+          
+          let focusHtml = item.exerciseFocus ? '🎯 ' + item.exerciseFocus : '';
+          if (item.hasHalfwayAlert) {
+            const isFirstHalf = timeRemaining > item.halfwayTime;
+            const sideIndicator = isFirstHalf 
+              ? (item.firstHalfLabel || '👈 Lato Sinistro') 
+              : (item.secondHalfLabel || '👉 Lato Destro');
+            focusHtml = `⚡ <span style="color: #fbbf24; font-weight: 800;">${sideIndicator}</span> &bull; ${item.exerciseFocus || ''}`;
+          }
+          exerciseFocusText.innerHTML = focusHtml;
+        } else if (item.sublabel) {
+          exerciseBox.style.display = 'block';
+          exerciseTitle.textContent = item.sublabel;
+          exerciseFocusText.textContent = '';
+        } else {
+          exerciseBox.style.display = 'none';
+        }
+      }
+
+      timeDisplay.textContent = formatSeconds(timeRemaining);
+
+      // Next phase info
+      if (currentIndex + 1 < schedule.length) {
+        const next = schedule[currentIndex + 1];
+        const nextInfo = next.exerciseName || next.label;
+        nextPhaseText.textContent = `${next.phase} (${formatSeconds(next.duration)}) - ${nextInfo}`;
+      } else {
+        nextPhaseText.textContent = '🏆 Fine Allenamento!';
+      }
+
+      // Interval progress
+      const intervalProgress = ((item.duration - timeRemaining) / item.duration) * 100;
+      intervalBar.style.width = `${intervalProgress}%`;
+      intervalProgressLabel.textContent = `Intervallo: ${Math.round(intervalProgress)}%`;
+
+      // Total progress
+      const totalProgress = Math.min(100, (totalElapsedSeconds / totalWorkoutSeconds) * 100);
+      totalBar.style.width = `${totalProgress}%`;
+      totalTimeLabel.textContent = `Totale: ${formatSeconds(totalElapsedSeconds)} / ${formatSeconds(totalWorkoutSeconds)}`;
+
+      // Highlight in timeline
+      document.querySelectorAll('.timeline-item').forEach((el, idx) => {
+        el.className = `timeline-item ${idx === currentIndex ? 'active' : ''} ${idx < currentIndex ? 'completed' : ''}`;
+      });
+
+      const activeEl = document.getElementById(`timeline-item-${currentIndex}`);
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function tick() {
+      if (timeRemaining > 1) {
+        timeRemaining--;
+        if (schedule[currentIndex].type !== 'prep') {
+          totalElapsedSeconds++;
+        }
+
+        const item = schedule[currentIndex];
+        // Halfway alert for bilateral exercises (Side Plank, Psoas, etc.)
+        if (item && item.hasHalfwayAlert && timeRemaining === item.halfwayTime) {
+          playHalfwayBeep();
+          showHalfwayBanner(item.halfwayPrompt || '🔄 CAMBIA LATO! 🔄');
+        }
+
+        // Countdown beeps at 3, 2, 1 seconds
+        if (timeRemaining <= 3 && timeRemaining >= 1) {
+          playCountdownBeep(false);
+        }
+      } else {
+        // Transition to next interval!
+        playCountdownBeep(true);
+        nextInterval();
+      }
+      updateUI();
+    }
+
+    function nextInterval() {
+      const banner = document.getElementById('halfwayAlertBanner');
+      if (banner) banner.style.display = 'none';
+      if (currentIndex + 1 < schedule.length) {
+        currentIndex++;
+        timeRemaining = schedule[currentIndex].duration;
+      } else {
+        // Done!
+        pauseTimer();
+        currentIndex = schedule.length;
+        finalizeHrSession(true);
+        playFinishCheer();
+      }
+      recalculateTotalElapsed();
+    }
+
+    function prevInterval() {
+      const banner = document.getElementById('halfwayAlertBanner');
+      if (banner) banner.style.display = 'none';
+      if (currentIndex >= schedule.length) {
+        currentIndex = schedule.length - 1;
+        timeRemaining = schedule[currentIndex].duration;
+      } else if (timeRemaining < schedule[currentIndex].duration - 2) {
+        // If more than 2 seconds into interval, restart current interval
+        timeRemaining = schedule[currentIndex].duration;
+      } else if (currentIndex > 0) {
+        currentIndex--;
+        timeRemaining = schedule[currentIndex].duration;
+      }
+      recalculateTotalElapsed();
+      updateUI();
+    }
+
+    function jumpToIndex(idx) {
+      const banner = document.getElementById('halfwayAlertBanner');
+      if (banner) banner.style.display = 'none';
+      currentIndex = idx;
+      timeRemaining = schedule[idx].duration;
+      recalculateTotalElapsed();
+      updateUI();
+    }
+
+    function recalculateTotalElapsed() {
+      let sum = 0;
+      const limit = Math.min(currentIndex, schedule.length);
+      for (let i = 0; i < limit; i++) {
+        if (schedule[i].type !== 'prep') sum += schedule[i].duration;
+      }
+      totalElapsedSeconds = sum;
+    }
+
+    function startTimer() {
+      initAudio();
+      requestWakeLock();
+      startHrSessionIfNeeded();
+      isRunning = true;
+      btnPlayPause.textContent = '⏸ PAUSA';
+      btnPlayPause.classList.remove('btn-primary');
+      btnPlayPause.classList.add('btn-secondary');
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function pauseTimer() {
+      releaseWakeLock();
+      isRunning = false;
+      btnPlayPause.textContent = '▶ RIPRENDI';
+      btnPlayPause.classList.remove('btn-secondary');
+      btnPlayPause.classList.add('btn-primary');
+      clearInterval(timerInterval);
+    }
+
+    function togglePlayPause() {
+      if (currentIndex >= schedule.length) {
+        // Restart from beginning
+        resetTimer();
+        startTimer();
+        return;
+      }
+      if (isRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      finalizeHrSession(false);
+      currentIndex = 0;
+      timeRemaining = schedule[0].duration;
+      totalElapsedSeconds = 0;
+      btnPlayPause.textContent = '▶ AVVIA';
+      updateUI();
+    }
+
+    // --- EVENT LISTENERS ---
+    btnPlayPause.onclick = togglePlayPause;
+    btnNext.onclick = () => {
+      nextInterval();
+      updateUI();
+    };
+    btnPrev.onclick = prevInterval;
+    btnReset.onclick = resetTimer;
+
+    // Volume slider & mute button controls
+    volumeSlider.oninput = (e) => {
+      setVolume(e.target.value, false);
+    };
+    volumeSlider.onchange = (e) => {
+      setVolume(e.target.value, true);
+    };
+
+    btnSound.onclick = () => {
+      if (currentVolumePct > 0) {
+        previousVolumePct = currentVolumePct;
+        setVolume(0, false);
+      } else {
+        const restore = previousVolumePct > 0 ? previousVolumePct : 80;
+        setVolume(restore, true);
+      }
+    };
+
+    btnFullscreen.onclick = () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+        btnFullscreen.textContent = '🗗 Riduci';
+      } else {
+        document.exitFullscreen().catch(() => {});
+        btnFullscreen.textContent = '⛶ Fullscreen';
+      }
+    };
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlayPause();
+      } else if (e.code === 'ArrowRight') {
+        nextInterval();
+        updateUI();
+      } else if (e.code === 'ArrowLeft') {
+        prevInterval();
+      } else if (e.code === 'ArrowUp') {
+        e.preventDefault();
+        setVolume(currentVolumePct + 5, true);
+      } else if (e.code === 'ArrowDown') {
+        e.preventDefault();
+        setVolume(currentVolumePct - 5, true);
+      } else if (e.key.toLowerCase() === 'r') {
+        resetTimer();
+      } else if (e.key.toLowerCase() === 'm') {
+        btnSound.click();
+      } else if (e.key.toLowerCase() === 'f') {
+        btnFullscreen.click();
+      }
+    });
+
+    // Initialize
+    setVolume(currentVolumePct, false);
+    loadRoutine(getSavedRoutineId());
+
+    // Register Service Worker for offline PWA support
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
+

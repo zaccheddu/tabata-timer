@@ -1,0 +1,19 @@
+{
+  "name": "Tabata Workout Timer",
+  "short_name": "Tabata",
+  "description": "Timer leggero per Tabata, Riscaldamento, Gambe & Core e Hybrid Full-Body",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
